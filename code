@@ -1,0 +1,67 @@
+const uint8_t LED_PIN = 3;     
+const uint8_t BUTTON_PIN = 5;   
+
+uint8_t mode = 0;
+
+
+unsigned long lastDebounceTime = 0;
+const unsigned long debounceDelay = 50;
+int lastButtonReading = HIGH;
+int buttonState = HIGH;
+
+
+unsigned long previousMillis = 0;
+bool ledOn = true;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  digitalWrite(LED_PIN, HIGH); 
+  ledOn = true;
+}
+
+void loop() {
+  int reading = digitalRead(BUTTON_PIN);
+
+  if (reading != lastButtonReading) {
+    lastDebounceTime = millis();
+  }
+
+  if ((millis() - lastDebounceTime) > debounceDelay) {
+    if (reading != buttonState) {
+      buttonState = reading;
+
+      if (buttonState == LOW) {
+        mode = (mode + 1) % 4; 
+
+        switch (mode) {
+          case 0: 
+            digitalWrite(LED_PIN, HIGH);
+            break;
+          case 1: 
+          case 2:
+            previousMillis = millis();
+            ledOn = true;
+            digitalWrite(LED_PIN, HIGH);
+            break;
+          case 3:
+            digitalWrite(LED_PIN, LOW);
+            break;
+        }
+      }
+    }
+  }
+  lastButtonReading = reading;
+
+
+  if (mode == 1 || mode == 2) {
+    unsigned long interval = (mode == 1) ? 1000 : 250;
+    unsigned long currentMillis = millis();
+
+    if (currentMillis - previousMillis >= interval) {
+      previousMillis = currentMillis;
+      ledOn = !ledOn;
+      digitalWrite(LED_PIN, ledOn ? HIGH : LOW);
+    }
+  }
+}
